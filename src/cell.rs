@@ -140,8 +140,15 @@ impl Cell {
         }
     }
 
-    pub(crate) fn attrs(&self) -> &crate::attrs::Attrs {
+    /// Returns the attributes of the cell.
+    #[must_use]
+    pub fn attrs(&self) -> &crate::attrs::Attrs {
         &self.attrs
+    }
+
+    /// Returns a mutable reference to the attributes of the cell.
+    pub fn attrs_mut(&mut self) -> &mut crate::attrs::Attrs {
+        &mut self.attrs
     }
 
     /// Returns the foreground color of the cell.
