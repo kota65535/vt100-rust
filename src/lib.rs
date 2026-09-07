@@ -50,6 +50,9 @@
 mod attrs;
 mod callbacks;
 mod cell;
+// `Grid` is exposed for consumers that need raw access to the rows (e.g.
+// searching or highlighting the scrollback); its API is not documented.
+#[allow(missing_docs, clippy::must_use_candidate, clippy::missing_panics_doc)]
 mod grid;
 mod parser;
 mod perform;
@@ -60,5 +63,6 @@ mod term;
 pub use attrs::Color;
 pub use callbacks::Callbacks;
 pub use cell::Cell;
+pub use grid::Grid;
 pub use parser::Parser;
 pub use screen::{MouseProtocolEncoding, MouseProtocolMode, Screen};
