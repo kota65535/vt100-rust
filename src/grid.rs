@@ -128,7 +128,8 @@ impl Grid {
         let rows_len = self.rows.len();
         self.scrollback
             .iter()
-            .skip(scrollback_len - self.scrollback_offset)
+            // Saturating sub to avoid underflow if user passes a scrollback that's too large
+            .skip(scrollback_len.saturating_sub(self.scrollback_offset))
             // when scrollback_offset > rows_len (e.g. rows = 3,
             // scrollback_len = 10, offset = 9) the skip(10 - 9)
             // will take 9 rows instead of 3. we need to set
