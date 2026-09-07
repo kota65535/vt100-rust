@@ -174,6 +174,17 @@ impl Grid {
         self.scrollback.iter_mut().chain(self.rows.iter_mut())
     }
 
+    pub(crate) fn all_row(&self, row: u16) -> Option<&crate::row::Row> {
+        let row = usize::from(row);
+        if row < self.scrollback.len() {
+            self.scrollback.get(row)
+        } else if row < self.scrollback.len() + self.rows.len() {
+            self.rows.get(row - self.scrollback.len())
+        } else {
+            None
+        }
+    }
+
     pub fn drawing_rows_mut(
         &mut self,
     ) -> impl Iterator<Item = &mut crate::row::Row> {
