@@ -5,6 +5,7 @@ const CONTENT_BYTES: usize = 22;
 
 const IS_WIDE: u8 = 0b1000_0000;
 const IS_WIDE_CONTINUATION: u8 = 0b0100_0000;
+const IS_SELECTED: u8 = 0b0010_0000;
 const LEN_BITS: u8 = 0b0001_1111;
 
 /// Represents a single terminal cell.
@@ -76,6 +77,19 @@ impl Cell {
     pub(crate) fn clear(&mut self, attrs: crate::attrs::Attrs) {
         self.len = 0;
         self.attrs = attrs;
+        self.select(false);
+    }
+
+    pub(crate) fn selected(&self) -> bool {
+        self.len & IS_SELECTED != 0
+    }
+
+    pub(crate) fn select(&mut self, selected: bool) {
+        if selected {
+            self.len |= IS_SELECTED;
+        } else {
+            self.len &= !IS_SELECTED;
+        }
     }
 
     /// Returns the text contents of the cell.
@@ -174,6 +188,6 @@ impl Cell {
     /// attribute.
     #[must_use]
     pub fn inverse(&self) -> bool {
-        self.attrs.inverse()
+        self.attrs.inverse() || self.selected()
     }
 }
