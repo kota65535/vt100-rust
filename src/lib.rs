@@ -35,6 +35,8 @@
 
 #![warn(missing_docs)]
 #![warn(clippy::cargo)]
+// ratatui 0.26 pins unicode-width 0.1 while we use 0.2
+#![allow(clippy::multiple_crate_versions)]
 #![warn(clippy::pedantic)]
 #![warn(clippy::nursery)]
 #![warn(clippy::as_conversions)]
@@ -60,6 +62,7 @@ mod perform;
 mod row;
 mod screen;
 mod term;
+mod tui_term;
 
 pub use attrs::Color;
 pub use callbacks::Callbacks;
