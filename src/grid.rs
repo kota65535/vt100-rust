@@ -29,6 +29,9 @@ pub struct Selection {
 
 impl Grid {
     pub fn new(size: Size, scrollback_len: usize) -> Self {
+        // the rest of the grid code assumes at least one row and column
+        // exists, so a 0-sized pty is treated as 1x1
+        let size = size.clamped();
         Self {
             size,
             pos: Pos::default(),
@@ -93,6 +96,7 @@ impl Grid {
     }
 
     pub fn set_size(&mut self, size: Size) {
+        let size = size.clamped();
         if size.cols != self.size.cols {
             for row in &mut self.rows {
                 row.wrap(false);
@@ -857,7 +861,9 @@ impl Grid {
             let mut prev_pos = self.pos;
             self.pos.col = 0;
             let scrolled = self.row_inc_scroll(1);
-            prev_pos.row -= scrolled;
+            // in a one row grid, the row we were drawing on has already
+            // scrolled off the screen, so prev_pos ends up on the new row
+            prev_pos.row = prev_pos.row.saturating_sub(scrolled);
             let new_pos = self.pos;
             self.drawing_row_mut(prev_pos.row)
                 // we assume self.pos.row is always valid, and so prev_pos.row
@@ -910,6 +916,17 @@ impl Grid {
 pub struct Size {
     pub rows: u16,
     pub cols: u16,
+}
+
+impl Size {
+    /// Ensures a minimum of one row and column, since the grid arithmetic
+    /// (`rows - 1`, `cols - 1`, ...) can't represent an empty grid.
+    fn clamped(self) -> Self {
+        Self {
+            rows: self.rows.max(1),
+            cols: self.cols.max(1),
+        }
+    }
 }
 
 #[derive(Copy, Clone, Debug, Default, Eq, PartialEq, PartialOrd, Ord)]

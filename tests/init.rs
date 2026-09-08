@@ -32,3 +32,24 @@ fn init() {
         vt100::MouseProtocolEncoding::Default
     );
 }
+
+#[test]
+fn zero_size() {
+    // a 0x0 pty is clamped to 1x1 rather than panicking on the grid's
+    // `rows - 1` / `cols - 1` arithmetic
+    let mut parser = vt100::Parser::new(0, 0, 0);
+    assert_eq!(parser.screen().size(), (1, 1));
+    parser.process(b"foo\r\nbar\x1b[H\x1b[2J");
+    parser.screen_mut().set_size(0, 0);
+    assert_eq!(parser.screen().size(), (1, 1));
+    parser.process(b"baz");
+}
+
+#[test]
+fn one_row_wrap() {
+    // wrapping on a one row grid scrolls the drawn row straight into the
+    // scrollback
+    let mut parser = vt100::Parser::new(1, 4, 0);
+    parser.process(b"abcdef");
+    assert_eq!(parser.screen().contents(), "ef");
+}
