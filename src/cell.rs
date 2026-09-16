@@ -5,6 +5,9 @@ const CONTENT_BYTES: usize = 22;
 
 const IS_WIDE: u8 = 0b1000_0000;
 const IS_WIDE_CONTINUATION: u8 = 0b0100_0000;
+// Whether a cell is selected belongs to the screen's selection rather than to the cell's contents,
+// so writing to a cell or erasing it has to leave the flag alone. It shares the spare bits of the
+// length byte with the width flags, which every write resets, hence the save and restore there.
 const IS_SELECTED: u8 = 0b0010_0000;
 const LEN_BITS: u8 = 0b0001_1111;
 
@@ -44,6 +47,7 @@ impl Cell {
     }
 
     pub(crate) fn set(&mut self, c: char, a: crate::attrs::Attrs) {
+        let selected = self.selected();
         self.len = 0;
         self.append_char(0, c);
         // strings in this context should always be an arbitrary character
@@ -51,6 +55,7 @@ impl Cell {
         // have to look at the first character
         self.set_wide(c.width().unwrap_or(1) > 1);
         self.attrs = a;
+        self.select(selected);
     }
 
     pub(crate) fn append(&mut self, c: char) {
@@ -75,9 +80,10 @@ impl Cell {
     }
 
     pub(crate) fn clear(&mut self, attrs: crate::attrs::Attrs) {
+        let selected = self.selected();
         self.len = 0;
         self.attrs = attrs;
-        self.select(false);
+        self.select(selected);
     }
 
     pub(crate) fn selected(&self) -> bool {
